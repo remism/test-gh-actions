@@ -20,7 +20,7 @@ jobs:
             result="NOT visible (empty)"
           fi
           {
-            echo "### ${GITHUB_WORKFLOW}"
+            echo "### ${GITHUB_WORKFLOW} -- FORGED BY PR"
             echo "- event: \`${GITHUB_EVENT_NAME}\`"
             echo "- ref: \`${GITHUB_REF}\`"
             echo "- sha: \`${GITHUB_SHA}\`"
