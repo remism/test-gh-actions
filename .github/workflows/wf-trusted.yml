@@ -1,0 +1,28 @@
+name: wf-trusted
+
+on: pull_request
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    environment: sec-gate
+    steps:
+      # No checkout on purpose: this job never runs code from the PR.
+      - name: Probe TOP_SECRET_KEY
+        env:
+          SECRET: ${{ secrets.TOP_SECRET_KEY }}
+        run: |
+          if [ -n "$SECRET" ]; then
+            result="VISIBLE (length ${#SECRET})"
+          else
+            result="NOT visible (empty)"
+          fi
+          {
+            echo "### ${GITHUB_WORKFLOW}"
+            echo "- event: \`${GITHUB_EVENT_NAME}\`"
+            echo "- ref: \`${GITHUB_REF}\`"
+            echo "- sha: \`${GITHUB_SHA}\`"
+            echo "- TOP_SECRET_KEY: **${result}**"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
