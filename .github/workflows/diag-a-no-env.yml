@@ -1,0 +1,9 @@
+name: diag-a-no-env
+# Temporary diagnostic: pull_request_target WITHOUT an environment.
+on: pull_request_target
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "event=${GITHUB_EVENT_NAME} ref=${GITHUB_REF} sha=${GITHUB_SHA}"
