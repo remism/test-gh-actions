@@ -1,1 +1,2 @@
 component b
+password = hunter2  # SECURITY_FINDING simulated
