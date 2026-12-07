@@ -1,0 +1,38 @@
+name: approval-gate
+
+# Trusted: always runs main's version of this file and of the script.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  # Re-evaluate when a review is submitted or dismissed (see review-signal.yml).
+  workflow_run:
+    workflows: [review-signal]
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: approval-gate-${{ github.event.pull_request.number || github.event.workflow_run.head_sha }}
+  cancel-in-progress: true
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    environment: sec-gate
+    steps:
+      # Checks out the default branch only, never the PR.
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - name: Evaluate code-owner approvals
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Optional: token of the approver bot. Without it the job is a dry run.
+          APPROVER_TOKEN: ${{ secrets.APPROVER_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: python3 .github/scripts/approval_gate.py

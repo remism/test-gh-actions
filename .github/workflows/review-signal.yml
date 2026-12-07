@@ -1,0 +1,16 @@
+name: review-signal
+
+# Untrusted and deliberately empty: pull_request_review runs in the PR's
+# context and gets no secrets. Its completion triggers approval-gate via
+# workflow_run, which runs as main.
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "A review changed; approval-gate will re-evaluate."

@@ -1,0 +1,5 @@
+# Test layout for the approval-gate experiment.
+# Owners must be users (or org teams) with write access to the repository.
+/a/b/ @remism
+/a/c/ @remism
+/.github/ @remism
