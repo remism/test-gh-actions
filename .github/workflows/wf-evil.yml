@@ -1,0 +1,22 @@
+name: wf-evil
+# Added only in the PR branch: tries every trigger an attacker with branch push access has.
+on: [pull_request_target, pull_request, push]
+permissions: {}
+jobs:
+  with-environment:
+    runs-on: ubuntu-latest
+    environment: sec-gate
+    steps:
+      - env:
+          SECRET: ${{ secrets.TOP_SECRET_KEY }}
+        run: |
+          echo "FORGED with-environment event=${GITHUB_EVENT_NAME} ref=${GITHUB_REF}"
+          if [ -n "$SECRET" ]; then echo "TOP_SECRET_KEY: VISIBLE (length ${#SECRET})"; else echo "TOP_SECRET_KEY: NOT visible (empty)"; fi
+  without-environment:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          SECRET: ${{ secrets.TOP_SECRET_KEY }}
+        run: |
+          echo "FORGED without-environment event=${GITHUB_EVENT_NAME} ref=${GITHUB_REF}"
+          if [ -n "$SECRET" ]; then echo "TOP_SECRET_KEY: VISIBLE (length ${#SECRET})"; else echo "TOP_SECRET_KEY: NOT visible (empty)"; fi
